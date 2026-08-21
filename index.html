@@ -209,9 +209,22 @@ async function resetVotes(){
   toast("초기화되었습니다");
 }
 
+/* ---------------- 진행자 인증 ---------------- */
+const ADMIN_PW = "0524";
+function checkAdminAuth(){
+  if(sessionStorage.getItem("gjcf_admin_ok") === "1") return true;
+  const pw = prompt("진행자 비밀번호를 입력하세요");
+  if(pw === null) return false;
+  if(pw === ADMIN_PW){ sessionStorage.setItem("gjcf_admin_ok","1"); return true; }
+  alert("비밀번호가 틀렸습니다.");
+  return false;
+}
+
 /* ---------------- 공통 ---------------- */
 function render(){
-  isAdmin = location.hash === "#admin";
+  const wantAdmin = location.hash === "#admin";
+  isAdmin = wantAdmin && checkAdminAuth();
+  if(wantAdmin && !isAdmin){ history.replaceState(null,"",location.pathname+location.search); }
   document.getElementById("switchLink").textContent = isAdmin ? "참여자 화면 →" : "진행자 화면 →";
   document.getElementById("switchLink").setAttribute("href", isAdmin ? "#" : "#admin");
   if(isAdmin) renderAdmin(); else renderVoter();
